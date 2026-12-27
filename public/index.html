@@ -47,6 +47,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}h2{font-size:19
 .hoje{background:linear-gradient(var(--card),var(--card));border-radius:20px;padding:22px 20px;margin-top:18px}
 .hoje strong{display:block;font-size:26px;line-height:1.15;font-weight:800;color:var(--teal);margin:4px 0 6px}
 .hoje button{width:100%;margin-top:12px;min-height:52px}
+.pc{display:flex;align-items:baseline;gap:6px;font-size:14px;margin:0}.pc b{font-size:20px;color:var(--pink)}.pc span{margin-left:auto;color:var(--mute)}
 .bar{height:10px;border-radius:9px;background:#33376d;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--pink)}
 .fases{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.fases button{flex:none;font-size:14px}.fases button:disabled{opacity:.55;cursor:not-allowed}.fases [aria-pressed=true]{background:var(--teal);color:var(--dark)}
 .dia{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
@@ -69,9 +70,9 @@ h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}h2{font-size:19
 <main id="hoje" hidden>
 <h1 id="ola"></h1><p class="m" id="sub"></p>
 <section class="hoje" id="cartao"></section>
-<h2>Meu plano</h2><p class="s m">Toda segunda-feira abrem os dias até domingo. Os outros meses são liberados no início de cada fase.</p><div class="fases" id="fases"></div>
+<h2>Meu plano</h2><p class="s m">Todo domingo abrem os dias até sábado. Os outros meses são liberados no início de cada fase.</p><div class="fases" id="fases"></div>
 <p class="s m" id="prog" style="margin-top:12px"></p><div class="bar"><i id="progB"></i></div>
-<div id="dias"></div>
+<div id="dias" style="margin-top:12px"></div>
 <div class="pe"><button id="como">Como usar</button><button id="sair">Sair desta conta</button></div>
 <p id="cred">Criado por Jorge Henrique</p>
 </main>
@@ -129,7 +130,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}h2{font-size:19
 .pes button{font-size:14px;padding:4px 14px}
 nav{position:fixed;inset:auto 0 0;z-index:4;background:#171a41;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
 nav button{background:none;flex:1 1 auto;padding-inline:6px;max-width:170px;color:var(--mute);font-size:15px}nav [aria-current]{color:var(--teal)}
-#aviso{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;background:#fff;color:#10122f;border-radius:12px;padding:10px 18px;font-weight:600;max-width:90vw}
+#aviso{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;background:#fff;color:#10122f;border-radius:12px;padding:10px 18px;font-weight:600;width:max-content;max-width:90vw;text-align:center}
 </style>
 <main id="painel" hidden><h1>Painel do grupo</h1><p class="m" id="pSub"></p><div class="nums" id="nums"></div><div class="fases" id="filtro"></div><div id="gente"></div></main>
 <nav id="nav" hidden><button data-v="hoje">Dashboard</button><button data-v="ler">Ler</button><button data-v="marcas">Marcas</button><button data-v="painel" id="nP" hidden>Painel</button></nav>
@@ -158,9 +159,9 @@ const idxDia=(f,s)=>Math.floor((ut(s)-ut(P.fases[f].ini))/DIA);
 const aberta=f=>P.fases[f].aberta;
 const pn=(l,p)=>p-iniL(l)+1;/* a página 1 é o começo do primeiro capítulo */
 const pgs=(l,[a,b])=>a===b?'página '+pn(l,a):'páginas '+pn(l,a)+' a '+pn(l,b);
-/* último dia liberado da fase: toda segunda abre até domingo */
-const domingo=t=>t+(7-new Date(t).getUTCDay())%7*DIA;
-const livre=f=>{const s=hojeS(),n=ndias(f);return U.admin?n-1:s<P.fases[f].ini?-1:Math.min(n-1,(domingo(ut(s))-ut(P.fases[f].ini))/DIA)};
+/* último dia liberado da fase: todo domingo abre até sábado */
+const sabado=t=>t+(6-new Date(t).getUTCDay())*DIA;
+const livre=f=>{const s=hojeS(),n=ndias(f);return U.admin?n-1:s<P.fases[f].ini?-1:Math.min(n-1,(sabado(ut(s))-ut(P.fases[f].ini))/DIA)};
 const dataD=(f,d,o={day:'numeric',month:'long'})=>fmt(ut(P.fases[f].ini)+d*DIA,o).replace(/^1 de/,'1º de');
 
 /* ---------- servidor ou demonstração ---------- */
@@ -204,30 +205,33 @@ const caixa=h=>{$('aviso').hidden=true;$('cx').innerHTML='<div>'+h+'</div>';$('c
 const fechaCx=()=>{$('cx').hidden=true;document.body.style.overflow=''};
 function boas(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  caixa(`<h1 id="cxT">Que bom ter você aqui, ${E(U.nome.split(' ')[0])}!</h1><p class="m">Veja como funciona. É rápido.</p><ol>
- <li><b>Leia um pouco por dia</b>Toque em “Ler agora” e o livro abre sozinho. Toda segunda-feira abrem os dias até domingo.</li>
+ <li><b>Leia um pouco por dia</b>Toque em “Ler agora” e o livro abre sozinho. Todo domingo abrem os dias até sábado.</li>
  <li><b>Marque o que gostar</b>Toque em uma frase para colorir ou escrever uma anotação. Tudo fica em “Marcas”.</li>
  <li><b>Avise que terminou</b>No fim do texto, toque em “Marcar como lido”. Quem conclui o livro ganha o prêmio.</li>
  ${app?'':`<li><b>Coloque o ícone no celular</b>${ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':inst?'Toque no botão abaixo para abrir como um aplicativo.':'No Chrome, toque nos três pontinhos e depois em “Adicionar à tela inicial”.'}</li>`}</ol>
  <p class="s m">Suas anotações não aparecem no painel do grupo, mas ficam guardadas na planilha do organizador.</p>
  <button class="p" id="cxOk">Começar</button>${inst&&!app?'<button id="cxInst">Colocar o ícone no celular</button>':''}`)}
+function metade(l){const n=ndias(U.livros.indexOf(l)),q=lidos(l).length;caixa(`<div class="fim"><svg class="book" viewBox="0 0 330 150" aria-hidden="true">${$('livroSvg').innerHTML}</svg><h1 id="cxT">Você chegou à metade, ${E(U.nome.split(' ')[0])}!</h1><p style="margin:0">Já leu ${pct(l)}% de</p><strong>${E(P.livros[l].t)}</strong><p class="pr">${n-q===1?'Falta só 1 dia':'Faltam só '+(n-q)+' dias'} para concluir o livro e ganhar o prêmio. Continue firme!</p></div><button class="p" id="cxOk">Continuar</button>`)}
 const PREMIO='Que conquista! Sua premiação será entregue em breve pelo organizador, Jorge Henrique.';
 function parabens(l){caixa(`<div class="fim"><svg class="book" viewBox="0 0 330 150" aria-hidden="true">${$('livroSvg').innerHTML}</svg><h1 id="cxT">Parabéns, ${E(U.nome.split(' ')[0])}!</h1><p style="margin:0">Você concluiu a leitura de</p><strong>${E(P.livros[l].t)}</strong><p class="pr">${PREMIO}</p></div><button class="p" id="cxOk">Continuar</button>`)}
 
 /* ---------- plano na tela ---------- */
 const lidos=l=>U.lidos[l]||(U.lidos[l]=[]);
-function marca(l,d,v){const n=ndias(U.livros.indexOf(l)),a=lidos(l).length;manda('marcar',l,d,v);if(v)ls.s('pos_'+l+'_'+d,null);vista==='hoje'?dHoje():dFim();const q=lidos(l).length;if(v&&q>=n&&a<n)parabens(l);else if(v)avisa('Muito bem! Leitura do dia concluída.')}
+const pct=l=>Math.min(100,Math.floor(lidos(l).length/ndias(U.livros.indexOf(l))*100));
+function marca(l,d,v){const antes=pct(l);const n=ndias(U.livros.indexOf(l)),a=lidos(l).length;manda('marcar',l,d,v);if(v)ls.s('pos_'+l+'_'+d,null);vista==='hoje'?dHoje():dFim();const q=lidos(l).length;if(v&&q>=n&&a<n)parabens(l);else if(v){const p=pct(l),m=[25,75].find(x=>antes<x&&p>=x);if(antes<50&&p>=50&&!ls.g('meio_'+l)){ls.s('meio_'+l,'1');metade(l)}else avisa(m?`Você já leu ${p}% do livro. Continue assim!`:`Muito bem! Você já leu ${p}% do livro.`)}}
 function dHoje(){const s=hojeS(),f=Math.max(0,P.fases.findLastIndex((x,k)=>x.aberta&&(k===0||s>=x.ini)));if(!aberta(faseV))faseV=f;const l=U.livros[f],i=idxDia(f,s),n=ndias(f),L=lidos(l);
  $('ola').textContent='Olá, '+U.nome.split(' ')[0]+'!';$('sub').textContent=fmt(ut(s),{weekday:'long',day:'numeric',month:'long'});
  let d=Math.max(0,Math.min(i,n-1));const falta=[...Array(d+1).keys()].filter(x=>!L.includes(x)),pend=falta.length;
  const r=leitura(f,l,d),fe=L.includes(d);
  $('cartao').innerHTML=L.length>=n?`<strong>Parabéns! Você concluiu ${E(P.livros[l].t)}</strong><p class="m" style="margin:0">${PREMIO}</p>`:
  `<span class="m">${i<0?'O desafio começa em 1º de janeiro':'Leitura de hoje'}</span><strong>${E(P.livros[l].t)}</strong><p>${pgs(l,r)}<br><span class="m">${E(caps(l,...r).join(' · '))}</span></p>
- ${d>livre(f)?'<p class="m s" style="margin:0">A leitura abre nesse dia. Até lá!</p>':`<button class="p" data-ir="${f},${d}">${fe?'Ler de novo':ls.g('pos_'+l+'_'+d)?'Continuar a leitura':'Ler agora'}</button>`}${pend>(fe?0:1)?`<button data-ir="${f},${falta[0]}" style="background:#2a2e63">Retomar do dia ${fmt(ut(P.fases[f].ini)+falta[0]*DIA,{day:'numeric',month:'long'})}</button>`:''}`;
+ <div class="bar" role="progressbar" aria-label="Quanto do livro você já leu" aria-valuenow="${pct(l)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct(l)}%"></i></div><p class="pc"><b>${pct(l)}%</b> do livro lido<span>${L.length} de ${n} dias</span></p>
+ ${d>livre(f)?'<p class="m s" style="margin:12px 0 0">A leitura abre nesse dia. Até lá!</p>':`<button class="p" data-ir="${f},${d}">${fe?'Ler de novo':ls.g('pos_'+l+'_'+d)?'Continuar a leitura':'Ler agora'}</button>`}${pend>(fe?0:1)?`<button data-ir="${f},${falta[0]}" style="background:#2a2e63">Retomar do dia ${fmt(ut(P.fases[f].ini)+falta[0]*DIA,{day:'numeric',month:'long'})}</button>`:''}`;
  $('fases').innerHTML=P.fases.map((x,k)=>`<button data-f="${k}" aria-pressed="${k===faseV}" ${x.aberta?'':'disabled'}>${x.aberta?'':'<svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 6V4.500a4.500 4.500 0 0 1 9 0V6h1v8H1V6zm2 0h5V4.500a2.500 2.500 0 0 0-5 0z" fill="currentColor"/></svg> '}${x.nome}</button>`).join('');
  const lv=U.livros[faseV],nv=ndias(faseV),q=lidos(lv).length;
- $('prog').textContent=`${P.livros[lv].t}: ${q} de ${nv} dias lidos`;$('progB').style.width=q/nv*100+'%';
+ $('prog').textContent=`${P.livros[lv].t}: ${q} de ${nv} dias lidos`;$('progB').style.width=q/nv*100+'%';$('prog').hidden=$('progB').parentNode.hidden=faseV===f;
  const ini=ut(P.fases[faseV].ini),lib=livre(faseV),C='<svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 6V4.500a4.500 4.500 0 0 1 9 0V6h1v8H1V6zm2 0h5V4.500a2.500 2.500 0 0 0-5 0z" fill="currentColor"/></svg>';let h='';
- for(let a=0,w=1;a<nv;w++){const z=Math.min(nv-1,(domingo(ini+a*DIA)-ini)/DIA),mm=dataD(faseV,a,{month:'long'})===dataD(faseV,z,{month:'long'}),tit=`Semana ${w}<br><span class="m s" style="font-weight:400">${a===z?dataD(faseV,a):(mm?fmt(ini+a*DIA,{day:'numeric'}).replace(/^1$/,'1º'):dataD(faseV,a))+' a '+dataD(faseV,z)}</span>`,D=[];for(let k=a;k<=z;k++)D.push(k);
+ for(let a=0,w=1;a<nv;w++){const z=Math.min(nv-1,(sabado(ini+a*DIA)-ini)/DIA),mm=dataD(faseV,a,{month:'long'})===dataD(faseV,z,{month:'long'}),tit=`Semana ${w}<br><span class="m s" style="font-weight:400">${a===z?dataD(faseV,a):(mm?fmt(ini+a*DIA,{day:'numeric'}).replace(/^1$/,'1º'):dataD(faseV,a))+' a '+dataD(faseV,z)}</span>`,D=[];for(let k=a;k<=z;k++)D.push(k);
  if(a>lib)h+=`<div class="sem no">${C}<span>${tit}</span><span>abre em ${dataD(faseV,a,{day:'numeric',month:'short'})}</span></div>`;
  else{const id=faseV+'-'+w,q=D.filter(k=>lidos(lv).includes(k)).length,ab=semAb[id]??(faseV===f?d>=a&&d<=z:!a);
  h+=`<details class="sem" data-s="${id}" ${ab?'open':''}><summary><span>${tit}</span><span>${q===D.length?'✓ completa':q+' de '+D.length+(D.length>1?' lidos':' lido')}</span></summary>`+D.map(k=>{const ok=lidos(lv).includes(k),hj=faseV===f&&k===i,dt=dataD(faseV,k,{weekday:'short',day:'numeric',month:'short'});
@@ -270,7 +274,7 @@ let sel=null,esc='frase',tam=+(ls.g('tam')||19),fundo=ls.g('fundo')||'claro';
 const est=()=>{$('ler').dataset.c=fundo;$('txt').style.fontSize=tam+'px'};
 async function prepara(l){if(docs[l])return true;const b=await pega(l);if(b)try{await abre(l,b);return true}catch{}
  if(!P.livros[l].url||!REAL&&!window.WK)return false;try{const r=await fetch(P.livros[l].url);if(!r.ok)return false;const b=await r.arrayBuffer();await abre(l,b);guarda(l,b).catch(()=>{});return true}catch{return false}}
-const abreEm=(f,d)=>{const t=ut(P.fases[f].ini)+d*DIA;return Math.max(0,d-(new Date(t).getUTCDay()+6)%7)};
+const abreEm=(f,d)=>{const t=ut(P.fases[f].ini)+d*DIA;return Math.max(0,d-new Date(t).getUTCDay())};
 /* lembra a frase que estava no alto da tela */
 let tP=0;function pos(){if(vista!=='ler'||!at?.pronto||at.ex)return;const k='pos_'+at.l+'_'+at.d,F=[...$('txt').querySelectorAll('.f')],x=F.find(y=>y.getBoundingClientRect().bottom>84);ls.s(k,x&&x!==F[0]&&!lidos(at.l).includes(at.d)?x.dataset.i:scrollY<200||lidos(at.l).includes(at.d)?null:ls.g(k))}
 addEventListener('scroll',()=>{if(!tP)tP=setTimeout(()=>{tP=0;pos()},250)},{passive:true});addEventListener('popstate',()=>{if(vista==='ler'){pos();mostra('hoje')}});
@@ -319,7 +323,7 @@ async function dPainel(){try{G=await api('painel',tk);pintaP()}catch(e){falha(e)
 function pintaP(){const s=hojeS(),f=faseDe(s),X=G.map(p=>({p,s:sit(p)}));$('pSub').textContent=`${P.fases[f].nome}, ${G.length} participantes`;
  $('nums').innerHTML=Object.keys(ST).map(k=>`<div><b>${X.filter(x=>x.s.c===k).length}</b>${ST[k]}</div>`).join('');
  $('filtro').innerHTML=[['todos','Todos'],...Object.entries(ST)].map(([k,v])=>`<button data-fi="${k}" aria-pressed="${fil===k}">${v}</button>`).join('');
- const o='pa at ok co'.split(' ');$('gente').innerHTML=X.filter(x=>fil==='todos'||x.s.c===fil).sort((a,b)=>o.indexOf(a.s.c)-o.indexOf(b.s.c)||b.s.de-a.s.de).map(({p,s})=>`<div class="pes"><div class="l1"><b>${E(p.nome)}</b><span class="st ${s.c}">${ST[s.c]}</span></div><div class="bar"><i style="width:${s.q/s.n*100}%"></i></div><p class="s m">${E(P.livros[p.livros[f]].t)}: ${s.q} de ${s.n} dias${s.de>0&&s.c!=='co'?`, ${s.de} ${s.de>1?'dias':'dia'} de atraso`:''}<br>${p.ultimo?'Última marcação em '+fmt(ut(p.ultimo),{day:'numeric',month:'long'}):'Ainda não marcou nenhum dia'}</p>${s.c==='at'||s.c==='pa'?`<button data-lem="${E(p.email)}">Enviar lembrete</button>`:''}</div>`).join('')||'<p class="m" style="margin-top:16px">Ninguém nesta situação.</p>'}
+ const o='pa at ok co'.split(' ');$('gente').innerHTML=X.filter(x=>fil==='todos'||x.s.c===fil).sort((a,b)=>o.indexOf(a.s.c)-o.indexOf(b.s.c)||b.s.de-a.s.de).map(({p,s})=>`<div class="pes"><div class="l1"><b>${E(p.nome)}</b><span class="st ${s.c}">${ST[s.c]}</span></div><div class="bar"><i style="width:${s.q/s.n*100}%"></i></div><p class="s m">${E(P.livros[p.livros[f]].t)}: ${Math.floor(s.q/s.n*100)}% lido, ${s.q} de ${s.n} dias${s.de>0&&s.c!=='co'?`, ${s.de} ${s.de>1?'dias':'dia'} de atraso`:''}<br>${p.ultimo?'Última marcação em '+fmt(ut(p.ultimo),{day:'numeric',month:'long'}):'Ainda não marcou nenhum dia'}</p>${s.c==='at'||s.c==='pa'?`<button data-lem="${E(p.email)}">Enviar lembrete</button>`:''}</div>`).join('')||'<p class="m" style="margin-top:16px">Ninguém nesta situação.</p>'}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async ev=>{const x=ev.target.closest('button,.f');if(!x)return;const D=x.dataset;
