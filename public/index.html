@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#10122f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Desafio 2027"><title>Desafio de Leitura 2027</title>
+<meta name="claude:search" content="Aplicativo de plano de leitura do Desafio de Leitura 2027. Mostra a leitura do dia, abre o PDF do livro em um leitor com marcações coloridas e anotações, e permite marcar o dia como lido. Tem um painel de acompanhamento do grupo. Fundo azul noturno com rosa e turquesa.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Montserrat:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10122f;--card:#1b1e48;--ink:#fff;--mute:#b9bbdc;--line:#363a70;--teal:#86d6e0;--pink:#ea8ad8;--dark:#10122f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--card);font-weight:600}
+button.p{background:var(--pink);color:var(--dark);font-weight:700}
+button.t{background:none;color:var(--teal);padding-inline:4px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,textarea{width:100%;border:1px solid #6a6fae;border-radius:12px;background:#171a41;padding:11px 14px;min-height:46px}
+main{max-width:720px;margin:auto;padding:20px 16px 110px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}h2{font-size:19px;margin:28px 0 10px}p{margin:0 0 12px}
+.m{color:var(--mute)}.s{font-size:14px}a{color:var(--teal)}
+@media(max-width:350px){h1{font-size:26px}main{padding-inline:12px}.seg button{font-size:13px!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#demo{background:var(--teal);color:var(--dark);font-size:14px;font-weight:600;text-align:center;padding:8px 12px}
+#login{max-width:420px;padding-top:9vh}
+#login form{display:grid;gap:12px;margin-top:22px}
+#login label{font-weight:600;font-size:14px;display:grid;gap:6px}
+.book{display:block;width:100%;max-width:330px;margin:0 auto 18px}
+#erro{color:#ffb3c7;min-height:24px;margin:0}
+</style>
+<div id="demo" hidden>Demonstração com dados de exemplo, simulando 8 de janeiro</div>
+<main id="login" hidden>
+<svg class="book" viewBox="0 0 330 150" aria-hidden="true" id="livroSvg"></svg>
+<h1>Desafio de Leitura 2027</h1>
+<p class="m">Entre com o e-mail da sua inscrição. Você só precisa fazer isso uma vez neste aparelho.</p>
+<form id="fLogin"><label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+<label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+<p id="erro" role="alert"></p><button class="p">Entrar</button></form>
+</main>
+
+<style>
+.hoje{background:linear-gradient(var(--card),var(--card));border-radius:20px;padding:22px 20px;margin-top:18px}
+.hoje strong{display:block;font-size:26px;line-height:1.15;font-weight:800;color:var(--teal);margin:4px 0 6px}
+.hoje button{width:100%;margin-top:12px;min-height:52px}
+.bar{height:10px;border-radius:9px;background:#33376d;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:var(--pink)}
+.fases{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.fases button{flex:none;font-size:14px}.fases button:disabled{opacity:.55;cursor:not-allowed}.fases [aria-pressed=true]{background:var(--teal);color:var(--dark)}
+.dia{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.dia .ir{flex:1;text-align:left;background:none;border-radius:8px;padding:9px 4px;font-weight:400;line-height:1.35}.dia b{display:block}
+.dia.h b{color:var(--teal)}
+.ck{flex:none;width:44px;padding:0;background:none;display:grid;place-items:center}
+.ck i{width:28px;height:28px;border-radius:50%;border:2px solid #7f84c4;display:grid;place-items:center;font-style:normal;color:var(--dark);font-weight:800}
+.ck[aria-pressed=true] i{background:var(--teal);border-color:var(--teal)}
+</style>
+<main id="hoje" hidden>
+<h1 id="ola"></h1><p class="m" id="sub"></p>
+<section class="hoje" id="cartao"></section>
+<h2>Meu plano</h2><p class="s m">Os próximos meses estão bloqueados e serão liberados no início de cada fase.</p><div class="fases" id="fases"></div>
+<p class="s m" id="prog" style="margin-top:12px"></p><div class="bar"><i id="progB"></i></div>
+<div id="dias"></div>
+<button id="sair" style="margin-top:24px">Sair desta conta</button>
+</main>
+<main id="espera" hidden style="padding-top:20vh;text-align:center"><h1 id="eTit">Abrindo sua conta…</h1><p class="m" id="eTxt"></p><button class="p" id="tentar" hidden>Tentar de novo</button></main>
+
+<style>
+#ler{padding-top:0;max-width:none;padding-inline:0;min-height:100dvh;background:var(--rb);color:var(--ri)}
+#ler[data-c=claro]{--rb:#fff;--ri:#1a1a24;--rm:#5c5d70;--rl:#dcdce6;color-scheme:light}
+#ler[data-c=sepia]{--rb:#f3e7cf;--ri:#392a17;--rm:#74603f;--rl:#dccaa6;color-scheme:light}
+#ler[data-c=noite]{--rb:#10122f;--ri:#e8e8f6;--rm:#b0b2d6;--rl:#363a70}
+.topo{position:sticky;top:0;z-index:3;background:var(--rb);border-bottom:1px solid var(--rl);display:flex;align-items:center;gap:4px;padding:6px 10px}
+.topo div{flex:1;font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.topo button{background:none;padding:6px 10px;color:inherit;flex:none;white-space:nowrap}#volta{display:flex;align-items:center;gap:4px;min-height:48px;padding:8px 16px 8px 10px;margin-right:6px;background:#ea8ad8;color:#10122f;font-size:17px;font-weight:700}#aa{font-size:19px;min-width:44px}.ajuste{position:sticky;top:61px;z-index:3;display:flex;gap:8px;padding:8px 10px;background:var(--rb);border-bottom:1px solid var(--rl)}.ajuste button{flex:1;padding:4px 6px;font-size:14px;background:none;border:1px solid var(--rm);color:inherit}
+#txt{max-width:680px;margin:auto;padding:18px 20px 30px;font-family:Literata,Georgia,serif;line-height:1.7}
+#txt h3{font-size:1.35em;line-height:1.25;margin:1.1em 0 .6em}#txt p{margin:0 0 .85em}
+.diaT,.cont,#txt small{color:var(--rm);font:600 14px/1.4 Montserrat,sans-serif}#txt .cont{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--rl)}#txt small{font-size:13px;margin-right:4px}#txt .h1{text-align:center;font-size:1.45em;margin:1.2em 0 1em}#txt .h2{font-size:1.15em;margin:1.7em 0 .6em}
+.f{cursor:pointer;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.f.sel{outline:2px dashed #b5479f;outline-offset:1px}
+.f[data-k]{color:#1b1b22}.f[data-k="1"]{background:#ffe27a}.f[data-k="2"]{background:#a9ebb4}.f[data-k="3"]{background:#a5dcff}.f[data-k="4"]{background:#ffb8df}.f[data-k="5"]{background:#ffc48c}
+.f.n::after{content:"✎";font:700 .8em Montserrat;padding-left:3px}
+#fimdia{max-width:680px;margin:0 auto;padding:0 20px 40px;font-family:Montserrat}#fimdia button{width:100%;min-height:56px}
+#fimdia .ok{background:#86d6e0;color:#10122f}
+.vazio{font-family:Montserrat,sans-serif;font-size:16px;line-height:1.5}.vazio button{margin:4px 6px 4px 0;background:#ea8ad8;color:#10122f}.vazio button.x{background:none;border:1px solid var(--rm);color:inherit}
+.vazio a{color:inherit;font-weight:700}
+#acao{position:fixed;inset:auto 0 0;max-height:85dvh;overflow-y:auto;z-index:6;background:#1b1e48;color:#fff;border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0007}
+#acao>div{max-width:680px;margin:auto}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1 1 auto;font-size:14px;padding:4px;background:#2a2e63}.seg [aria-pressed=true]{background:var(--teal);color:var(--dark)}
+.cores{display:flex;gap:10px;align-items:center;margin-bottom:12px}.cores button{flex:none;width:44px;padding:0;border-radius:50%}
+.lin{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.lin button{flex:1;background:#2a2e63}.lin .p{background:var(--pink)}
+</style>
+<main id="ler" hidden>
+<div class="topo"><button id="volta" aria-label="Voltar ao dashboard"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4 6.500 10l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard</button><div id="lt"></div><button id="aa" aria-label="Ajustar a leitura" aria-expanded="false">Aa</button></div>
+<div class="ajuste" id="ajuste" hidden><button id="menos">A− Menor</button><button id="mais">A+ Maior</button><button id="cor">Cor do fundo</button></div>
+<div id="txt"></div><div id="fimdia"></div>
+<input type="file" id="pdf" accept="application/pdf,.pdf" hidden aria-label="Escolher o PDF do livro">
+</main>
+<div id="acao" hidden role="dialog" aria-label="Marcar trecho"><div>
+<div class="seg" id="seg"><button data-e="frase">Frase</button><button data-e="par">Parágrafo</button><button data-e="pag">Página</button><button data-e="cap">Capítulo</button></div>
+<div class="cores" id="cores"></div>
+<textarea id="nota" rows="2" placeholder="Escreva uma anotação (opcional)" aria-label="Anotação"></textarea>
+<div class="lin"><button id="aCop">Copiar</button><button id="aDel">Apagar</button><button id="aFec">Fechar</button><button id="aSal" class="p">Salvar</button></div>
+</div></div>
+
+<style>
+.mk{border-radius:14px;background:var(--card);padding:14px 16px;margin-bottom:10px;border-top:6px solid var(--c)}.mk q{font-family:Literata,serif;quotes:none;display:block;margin-bottom:6px}
+.mk .lin{margin-top:4px}.mk .lin button{flex:none;font-size:14px;padding:4px 12px}
+</style>
+<main id="marcas" hidden><h1>Minhas marcas</h1><p class="m">Tudo o que você destacou ou anotou.</p>
+<form id="fNota"><textarea id="livre" rows="3" placeholder="Escreva uma anotação ou digite um trecho de que gostou" aria-label="Nova anotação"></textarea><button class="p" style="margin-top:8px">Guardar anotação</button></form>
+<h2 id="mTit"></h2><div id="lista"></div></main>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.nums div{font-size:13px;color:var(--mute);line-height:1.25}.nums b{display:block;font-size:32px;color:var(--ink);line-height:1.1}
+.pes{padding:14px 0;border-bottom:1px solid var(--line)}.pes .l1{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.st{flex:none;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:#2f3370}.st.ok{background:var(--teal);color:var(--dark)}.st.at{background:#ffd37a;color:var(--dark)}.st.pa{background:#ff9fb6;color:var(--dark)}.st.co{background:var(--pink);color:var(--dark)}
+.pes button{font-size:14px;padding:4px 14px}
+nav{position:fixed;inset:auto 0 0;z-index:4;background:#171a41;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;flex:1 1 auto;padding-inline:6px;max-width:170px;color:var(--mute);font-size:15px}nav [aria-current]{color:var(--teal)}
+#aviso{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:9;background:#fff;color:#10122f;border-radius:12px;padding:10px 18px;font-weight:600;max-width:90vw}
+</style>
+<main id="painel" hidden><h1>Painel do grupo</h1><p class="m" id="pSub"></p><div class="nums" id="nums"></div><div class="fases" id="filtro"></div><div id="gente"></div></main>
+<nav id="nav" hidden><button data-v="hoje">Dashboard</button><button data-v="ler">Ler</button><button data-v="marcas">Marcas</button><button data-v="painel" id="nP" hidden>Painel</button></nav>
+<div id="aviso" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const P={"fases":[{"nome":"Janeiro","ini":"2027-01-01","fim":"2027-01-31","livros":["cc","vj"],"aberta":true},{"nome":"Fevereiro e março","ini":"2027-02-01","fim":"2027-03-31","livros":["md","cs"],"aberta":false},{"nome":"Abril a junho","ini":"2027-04-01","fim":"2027-06-30","livros":["pj","hr"],"aberta":false},{"nome":"Julho a dezembro","ini":"2027-07-01","fim":"2027-12-31","livros":["dt","pp"],"aberta":false}],"livros":{"cc":{"t":"Caminho a Cristo","pdf":"https://media4.egwwritings.org/pdf/pt_CCn(SC).pdf","fim":84,"cap":[5,10,14,24,28,32,37,43,50,55,60,69,76],"nomes":["O amor de Deus","A ponte sobre o abismo","Mudança de rumo","Abra o coração a Deus","O desejo de ser bom","A conquista da paz","O teste da obediência","O crescimento espiritual","O prazer de testemunhar","O conhecimento de Deus","O privilégio de falar com Deus","A certeza da vitória","Alegria no Senhor"],"ed":"nova edição","url":"https://media4.egwwritings.org/pdf/pt_CCn(SC).pdf","dias":[[0,5,7],[9,7,9],[17,10,11],[23,12,13],[29,14,16],[48,16,18],[58,19,21],[65,21,23],[73,24,26],[82,26,28],[90,29,31],[98,32,34],[107,34,36],[115,37,39],[126,39,41],[133,41,44],[143,44,46],[150,46,48],[157,50,52],[168,52,54],[179,55,57],[190,57,59],[200,60,62],[212,62,65],[223,65,68],[233,69,71],[242,71,73],[249,73,77],[260,77,79],[269,79,81],[278,81,84]],"n":287},"vj":{"t":"Vida de Jesus","pdf":"https://media4.egwwritings.org/pdf/pt_VJ(SJ).pdf","ini":7,"fim":114,"cap":[8,13,17,23,28,33,38,43,48,52,56,60,65,69,77,86,89,95,98,102,106,109,112],"nomes":["O nascimento de Jesus","A visita dos magos","A infância de Jesus","Conflitos da vida diária","Buscando força do alto","Milagres de Cristo","Os ensinos de Cristo","Jesus também descansava","O bom pastor","O príncipe da paz","Jesus reprova a corrupção","A última páscoa","Angústia no Getsêmani","Traição e prisão de Jesus","O julgamento de Cristo","A glória do Calvário","Ressurreição e vitória","“Não temais”","“Paz seja convosco!”","A ascensão triunfal","Quando Cristo voltará?","O juízo final","A eterna felicidade"],"url":"https://media4.egwwritings.org/pdf/pt_VJ(SJ).pdf","dias":[[0,7,11],[30,11,14],[61,15,18],[91,18,22],[128,23,25],[155,26,31],[197,31,34],[224,34,37],[254,38,41],[285,41,44],[315,44,47],[339,48,51],[380,52,55],[423,56,61],[470,61,64],[502,65,67],[527,68,71],[554,71,74],[584,74,76],[604,77,79],[634,80,82],[661,83,85],[685,86,88],[714,89,91],[741,92,94],[767,95,97],[789,98,101],[821,102,105],[854,106,108],[879,109,111],[902,112,114]],"n":926},"md":{"t":"O Maior Discurso de Cristo","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/O-Maior-Discurso-de-Cristo.pdf","fim":114,"cap":[10,14,41,64,81,95]},"cs":{"t":"Cristo em Seu Santuário","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/Cristo-em-Seu-Santuario.pdf","ini":7,"fim":116,"cap":[22,26,42,48,68,77,85,98,110]},"pj":{"t":"Parábolas de Jesus","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/Parabolas-de-Jesus.pdf","fim":277,"cap":[6,13,34,39,43,46,53,58,68,73,75,83,92,102,114,124,133,138,151,157,162,171,180,197,206,237,244,254,265]},"hr":{"t":"História da Redenção","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/Historia-da-Redencao.pdf","fim":341,"cap":[13,19,22,28,36,44,48,52,60,62,69,71,76,81,90,96,101,109,119,124,129,133,137,143,153,158,163,167,173,181,188,190,195,200,204,206,211,217,221,229,236,243,247,251,256,263,267,271,276,278,285,289,294,297,301,304,308,313,316,319,322,325,327,329,331,335,338]},"dt":{"t":"O Desejado de Todas as Nações","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/O-Desejado-de-Todas-as-Nacoes.pdf","fim":734,"cap":[7,15,19,25,30,37,44,51,59,67,78,83,93,99,110,119,130,139,143,154,158,172,184,189,197,203,213,223,232,240,248,264,270,277,282,291,296,306,312,320,326,338,342,348,354,364,369,375,387,394,403,416,423,433,440,445,450,455,467,473,478,483,494,503,510,523,532,544,550,560,566,575,584,602,612,627,634,652,667,675,686,693,699,704,710,717,729]},"pp":{"t":"Patriarcas e Profetas","pdf":"https://cdn.centrowhite.org.br/home/uploads/2022/11/Patriarcas-e-Profetas.pdf","fim":703,"cap":[7,18,26,38,47,54,64,78,84,90,96,103,117,127,141,148,154,164,171,180,189,207,221,236,242,251,263,275,290,302,316,321,332,345,354,366,371,380,392,397,411,420,427,437,443,454,458,463,475,480,485,492,499,514,523,530,537,549,558,572,581,592,597,603,614,627,633,640,647,653,665,676,694]}}};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const API="https://script.google.com/macros/s/AKfycbxJApgcmUv87Y_HXCgrRI57zOtnUp-Gu1MjgBDoYQYAL3CsqAbYqBLBkz9mt22vNnWv/exec";
+const REAL=!!API||!!(window.google&&google.script&&google.script.run);
+const DIA=864e5,ut=s=>Date.parse(s+'T00:00:00Z');
+const hojeS=()=>{if(!REAL)return'2027-01-08';const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=(t,o)=>new Date(t).toLocaleDateString('pt-BR',{timeZone:'UTC',...o});
+const mem={};const ls={g(k){try{return localStorage.getItem('dl_'+k)??mem[k]}catch{return mem[k]}},s(k,v){mem[k]=v;try{v==null?localStorage.removeItem('dl_'+k):localStorage.setItem('dl_'+k,v)}catch{}}};
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ---------- plano ---------- */
+const ndias=f=>(ut(P.fases[f].fim)-ut(P.fases[f].ini))/DIA+1;
+const iniL=l=>P.livros[l].ini||P.livros[l].cap[0];
+function leitura(f,l,d){const D=P.livros[l].dias;if(D)return D[d].slice(1);const n=ndias(f),a=iniL(l),T=P.livros[l].fim-a+1;return[a+Math.floor(d*T/n),a+Math.floor((d+1)*T/n)-1]}
+function caps(l,a,b){const L=P.livros[l],r=[];L.cap.forEach((p,i)=>{const e=(L.cap[i+1]||L.fim+1)-1;if(p<=b&&e>=a)r.push(L.nomes?L.nomes[i]:'Capítulo '+(i+1))});return r}
+const faseDe=s=>{const i=P.fases.findIndex(f=>s<=f.fim);return i<0?3:i};
+const idxDia=(f,s)=>Math.floor((ut(s)-ut(P.fases[f].ini))/DIA);
+const aberta=f=>P.fases[f].aberta;
+const pgs=([a,b])=>a===b?'página '+a:'páginas '+a+' a '+b;
+
+/* ---------- servidor ou demonstração ---------- */
+const demo={
+ est(){return JSON.parse(ls.g('demo')||'null')||{lidos:{cc:[0,1,2,3,4,5]},marcas:[]}},
+ sv(e){ls.s('demo',JSON.stringify(e))},
+ entrar(){return{token:'demo'}},
+ dados(){return{nome:'Participante de exemplo',livros:['cc','md','pj','dt'],admin:true,...this.est()}},
+ marcar(t,l,d,v){const e=this.est(),s=new Set(e.lidos[l]||[]);v?s.add(d):s.delete(d);e.lidos[l]=[...s];this.sv(e);return true},
+ salvarMarca(t,m){const e=this.est();e.marcas=e.marcas.filter(x=>x.id!==m.id).concat(m);this.sv(e);return true},
+ apagarMarca(t,id){const e=this.est();e.marcas=e.marcas.filter(x=>x.id!==id);this.sv(e);return true},
+ painel(){const r=n=>[...Array(n).keys()];return[['Exemplo A',r(8),'2027-01-08'],['Exemplo B',r(7),'2027-01-07'],['Exemplo C',r(4),'2027-01-06'],['Exemplo D',r(1),'2027-01-01'],['Exemplo E',r(31),'2027-01-08'],['Exemplo F',[],'']].map(([nome,l,u],i)=>({nome,email:'exemplo'+i+'@exemplo.com',livros:[i%2?'vj':'cc','md','pj','dt'],lidos:{[i%2?'vj':'cc']:l},ultimo:u}))},
+ lembrar(){return true}};
+const api=(fn,...a)=>API?fetch(API,{method:'POST',body:JSON.stringify({fn,args:a}),credentials:'omit',headers:{'Content-Type':'text/plain'}}).then(r=>r.json()).then(j=>{if('erro' in j)throw new Error(j.erro);return j.r}):REAL?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)):Promise.resolve(demo[fn](...a));
+let tk=ls.g('tk'),U=null,vista='hoje',faseV=0,at=null;
+let tAv;const avisa=m=>{$('aviso').textContent=m;$('aviso').hidden=false;clearTimeout(tAv);tAv=setTimeout(()=>$('aviso').hidden=true,3200)};
+const falha=e=>{const m=String(e?.message||e);if(/SESSAO/.test(m)){ls.s('tk',null);tk=null;U=null;mostra('login')}else avisa('Não consegui salvar. Confira a internet e tente de novo.')};
+
+function mostra(v){vista=v;for(const i of['login','espera','hoje','ler','marcas','painel'])$(i).hidden=i!==v;$('nav').hidden=v==='login'||v==='espera'||v==='ler';fecha();
+ for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ if(v==='hoje')dHoje();if(v==='marcas')dMarcas();if(v==='painel')dPainel();scrollTo(0,0)}
+async function carrega(){mostra('espera');$('eTit').textContent='Abrindo sua conta…';$('eTxt').textContent='';$('tentar').hidden=true;try{U=await api('dados',tk);faseV=faseDe(hojeS());$('nP').hidden=!U.admin;mostra('hoje')}catch(e){if(/SESSAO/.test(String(e?.message||e)))return falha(e);$('eTit').textContent='Sem conexão';$('eTxt').textContent='Você continua conectado. Confira a internet e tente de novo.';$('tentar').hidden=false}}
+
+/* ---------- plano na tela ---------- */
+const lidos=l=>U.lidos[l]||(U.lidos[l]=[]);
+async function marca(l,d,v){const s=new Set(lidos(l)),old=[...s];v?s.add(d):s.delete(d);U.lidos[l]=[...s];if(vista==='hoje')dHoje();else dFim();try{await api('marcar',tk,l,d,v)}catch(e){U.lidos[l]=old;if(U){vista==='hoje'?dHoje():dFim()}falha(e)}}
+function dHoje(){const s=hojeS(),f=Math.max(0,P.fases.findLastIndex((x,k)=>x.aberta&&(k===0||s>=x.ini)));if(!aberta(faseV))faseV=f;const l=U.livros[f],i=idxDia(f,s),n=ndias(f),L=lidos(l);
+ $('ola').textContent='Olá, '+U.nome.split(' ')[0]+'!';$('sub').textContent=fmt(ut(s),{weekday:'long',day:'numeric',month:'long'});
+ let d=Math.max(0,Math.min(i,n-1));const falta=[...Array(d+1).keys()].filter(x=>!L.includes(x)),pend=falta.length;
+ const r=leitura(f,l,d),fe=L.includes(d);
+ $('cartao').innerHTML=L.length>=n?`<strong>Você concluiu ${E(P.livros[l].t)}!</strong><p class="m">Parabéns pela leitura.</p>`:
+ `<span class="m">${i<0?'O desafio começa em 1º de janeiro':'Leitura de hoje'}</span><strong>${E(P.livros[l].t)}</strong><p>${pgs(r)}<br><span class="m">${E(caps(l,...r).join(' · '))}</span></p>
+ <button class="p" data-ir="${f},${d}">${fe?'Ler de novo':'Ler agora'}</button>${pend>(fe?0:1)?`<button data-ir="${f},${falta[0]}" style="background:#2a2e63">Retomar do dia ${fmt(ut(P.fases[f].ini)+falta[0]*DIA,{day:'numeric',month:'long'})}</button>`:''}`;
+ $('fases').innerHTML=P.fases.map((x,k)=>`<button data-f="${k}" aria-pressed="${k===faseV}" ${x.aberta?'':'disabled'}>${x.aberta?'':'<svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true"><path d="M2 6V4.500a4.500 4.500 0 0 1 9 0V6h1v8H1V6zm2 0h5V4.500a2.500 2.500 0 0 0-5 0z" fill="currentColor"/></svg> '}${x.nome}</button>`).join('');
+ const lv=U.livros[faseV],nv=ndias(faseV),q=lidos(lv).length;
+ $('prog').textContent=`${P.livros[lv].t}: ${q} de ${nv} dias lidos`;$('progB').style.width=q/nv*100+'%';
+ $('dias').innerHTML=[...Array(nv).keys()].map(k=>{const r=leitura(faseV,lv,k),t=ut(P.fases[faseV].ini)+k*DIA,ok=lidos(lv).includes(k),dt=fmt(t,{day:'numeric',month:'short'});
+ return`<div class="dia ${faseV===f&&k===i?'h':''}"><button class="ir" data-ir="${faseV},${k}"><b>${dt}${faseV===f&&k===i?' (hoje)':''}</b><span class="m s">${pgs(r)}</span></button><button class="ck" data-ck="${lv},${k}" aria-pressed="${ok}" aria-label="Marcar ${dt} como lido"><i>${ok?'✓':''}</i></button></div>`}).join('')}
+
+/* ---------- PDF guardado só neste aparelho ---------- */
+const bd=()=>new Promise((ok,no)=>{const r=indexedDB.open('desafio',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdf');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const guarda=async(l,b)=>{const d=await bd();return new Promise((ok,no)=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put(b,l);t.oncomplete=ok;t.onerror=()=>no(t.error)})};
+const pega=async l=>{try{const d=await bd();return await new Promise(ok=>{const r=d.transaction('pdf').objectStore('pdf').get(l);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}catch{return null}};
+const docs={};let wk;
+async function abre(l,buf){if(!wk){const s='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';wk=pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([`importScripts("${window.WK||s}")`],{type:'text/javascript'}))}
+ const d=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false}).promise;const lb=await d.getPageLabels();const mapa={};
+ for(let i=0;i<d.numPages;i++)mapa[lb?lb[i]:i+1]=i+1;return docs[l]=await blocos({d,mapa},iniL(l),P.livros[l].fim)}
+/*EXT*/
+async function pagina(D,n){const k=D.mapa[n];if(!k)return[];
+ const pg=await D.d.getPage(k),W=pg.view[2],tc=await pg.getTextContent(),lin=[];
+ for(const it of tc.items){const y=it.transform[5],h=Math.abs(it.transform[3])||it.height,x=it.transform[4];if(!it.str||/^\s*\[\d+\]\s*$/.test(it.str)||x<W*.115||x>W*.88)continue;let u=lin[lin.length-1];
+  if(!u||Math.abs(u.y-y)>h*.5)lin.push(u={y,h,x,t:''});u.t+=it.str;if(it.str.trim())u.f=x+it.width;u.h=Math.max(u.h,h)}
+ let L=lin.filter(u=>u.t.trim());if(!L.length)return[];
+ const hs=L.map(u=>u.h).sort((a,b)=>a-b),mh=hs[hs.length>>1],top=L[0].t.trim();
+ if(L.length>1&&top.length<90&&new RegExp('^'+n+'(?!\\d)|(?<!\\d)'+n+'$').test(top))L=L.slice(1);
+ if(L.length&&L[L.length-1].t.trim()===String(n))L.pop();
+ if(!L.length)return[];
+ const cx={};for(const u of L)cx[Math.round(u.x)]=(cx[Math.round(u.x)]||0)+1;const e0=+Object.keys(cx).sort((a,b)=>cx[b]-cx[a]||a-b)[0],mx=L.length>2?Math.min(e0,W*.14):W*.137,gaps=L.slice(1).map((u,i)=>L[i].y-u.y).filter(g=>g>0).sort((a,b)=>a-b),mg=gaps[gaps.length>>1]||14;
+ const ps=[];L.forEach((u,i)=>{const s=u.t.replace(/\s+/g,' ').trim(),cen=u.x-mx>45&&Math.abs((u.x+u.f)/2-W/2)<8&&s.length<70&&!/[:,;]$/.test(s);
+  const h=u.h>mh*1.15||L.length===1?1:cen?2:0,pv=ps[ps.length-1],gap=i?L[i-1].y-u.y:0;
+  if(!pv||pv.h!==h||gap>mg*1.45||(!h&&u.x-mx>6&&u.x-mx<45))ps.push({h,p:n,t:s,c:!i&&!h&&u.x-mx<=6});
+  else pv.t=junta(pv.t,s)});return ps}
+const junta=(a,b)=>/[a-zà-ú]-$/.test(a)&&/^[a-zà-ú]/.test(b)?a.slice(0,-1)+b:a+' '+b;
+async function blocos(D,a,z){const B=[];for(let n=a;n<=z;n++)for(const p of await pagina(D,n)){const v=B[B.length-1];if(p.c&&v&&!v.h)v.t=junta(v.t,p.t);else B.push(p)}
+ let i=0;for(const b of B){b.f=b.h?[b.t]:frases(b.t);b.i=i;i+=b.f.length}return B}
+/*ENDEXT*/const frases=t=>(t.match(/.+?(?:[.!?…]+["”’»)]*(?=\s+["“‘«(]?[A-ZÀ-Ú0-9])|$)/g)||[t]).map(s=>s.trim()).filter(Boolean);
+const EX=[{h:1,p:1,f:['Texto de exemplo']},{h:0,p:1,f:['Este texto serve só para você testar o leitor.','Toque em uma frase para escolher uma cor.','Você também pode marcar o parágrafo, a página ou o capítulo inteiro.']},{h:2,p:1,f:['Um subtítulo de exemplo']},{h:0,p:1,f:['No sistema de verdade, aqui aparece o texto do livro.','O tamanho da letra e a cor do fundo mudam nos botões do topo.']},{h:0,p:2,f:['No fim da leitura do dia aparece o botão para marcar como lido.']}];{let i=0;for(const b of EX){b.i=i;i+=b.f.length}}
+
+/* ---------- leitor ---------- */
+let sel=null,esc='frase',tam=+(ls.g('tam')||19),fundo=ls.g('fundo')||'claro';
+const est=()=>{$('ler').dataset.c=fundo;$('txt').style.fontSize=tam+'px'};
+async function prepara(l){if(docs[l])return true;const b=await pega(l);if(b)try{await abre(l,b);return true}catch{}
+ if(!P.livros[l].url||!REAL&&!window.WK)return false;try{const r=await fetch(P.livros[l].url);if(!r.ok)return false;const b=await r.arrayBuffer();await abre(l,b);guarda(l,b).catch(()=>{});return true}catch{return false}}
+async function ler(f,d,ex,vai){const l=U.livros[f];if(!aberta(f))return avisa('Esta fase ainda está bloqueada');const r=leitura(f,l,d),A=at={f,d,l,r,ex,vai};mostra('ler');est();$('fimdia').innerHTML='';
+ $('lt').textContent=P.livros[l].t;
+ if(!ex&&!docs[l]){$('txt').innerHTML='<p class="vazio">Abrindo o livro… Na primeira vez pode demorar um pouco.</p>';await prepara(l);if(at!==A)return;
+ if(!docs[l]){$('txt').innerHTML=`<div class="vazio"><h3>${REAL?'O livro não abriu':'Abrir o livro na demonstração'}</h3><p>${REAL?'Confira a internet e tente de novo.':'No sistema instalado o livro abre sozinho. Aqui na demonstração, escolha o PDF para ver a leitura.'}</p>${REAL?'<button id="denovo">Tentar de novo</button>':''}<button id="esc" class="${REAL?'x':''}">Escolher o PDF</button>${REAL?'':'<button id="exe" class="x">Testar com texto de exemplo</button>'}<p style="margin-top:14px"><a href="${P.livros[l].pdf}" target="_blank" rel="noopener">Baixar o PDF gratuito</a></p></div>`;return dFim()}}
+ pinta()}
+const tudo=()=>at.ex?EX:docs[at.l];
+function doDia(){if(at.ex)return EX;const D=P.livros[at.l].dias;return docs[at.l].slice(D[at.d][0],D[at.d+1]?.[0])}
+function pinta(){const B=doDia(),T=tudo(),k=T.indexOf(B[0]),n=ndias(at.f);let pg=0,h=`<p class="diaT">Dia ${at.d+1} de ${n}, ${pgs(at.r)}</p>`;
+ if(B[0].h!==1){const c=T.slice(0,k).findLast(b=>b.h===1);if(c)h+=`<p class="cont">${E(c.f[0])} (continuação)</p>`}
+ for(const b of B){const t=b.f.map((s,x)=>`<span class="f" tabindex="0" role="button" data-p="${b.p}" data-i="${b.i+x}" data-q="${b.i}">${E(s)}</span>`).join(' ');
+  h+=b.h?`<h3 class="h${b.h}">${t}</h3>`:`<p>${b.p!==pg?`<small>pág. ${b.p}</small> `:''}${t}</p>`;pg=b.h?pg:b.p}
+ $('txt').innerHTML=h;cores();dFim();
+ if(at.vai){const x=$('txt').querySelector(`[data-i="${at.vai.ini}"]`)||$('txt').querySelector('.f');x?.scrollIntoView({block:'center'})}}
+const doLivro=()=>U.marcas.filter(m=>m.livro===at.l&&m.pag&&!!m.ex===!!at.ex);
+function cores(){if(!at)return;const M=doLivro().sort((a,b)=>(b.fim-b.ini)-(a.fim-a.ini));for(const x of $('txt').querySelectorAll('.f')){delete x.dataset.k;x.classList.remove('n');const i=+x.dataset.i;for(const m of M)if(m.ini<=i&&m.fim>=i){x.dataset.k=m.cor;if(i===m.fim&&m.nota)x.classList.add('n')}}}
+function dFim(){if(!at)return;const ok=lidos(at.l).includes(at.d),n=ndias(at.f);$('fimdia').innerHTML=`<button class="${ok?'ok':'p'}" id="feito">${ok?'✓ Lido (toque para desmarcar)':'Marcar como lido'}</button>${ok&&at.d+1<n?'<button class="t" id="prox" style="color:inherit">Ir para o próximo dia ›</button>':''}`}
+/* devolve [primeira frase, última frase, texto guardado] */
+function faixa(){const i=+sel.x.dataset.i,T=tudo(),k=T.findLastIndex(b=>b.i<=i),b=T[k],ult=x=>x.i+x.f.length-1;
+ if(esc==='par')return[b.i,ult(b),b.f.join(' ')];
+ if(esc==='pag'){const X=T.filter(x=>x.p===b.p);return[X[0].i,ult(X[X.length-1]),X.map(x=>x.f.join(' ')).join(' ')]}
+ if(esc==='cap'){let a=k;while(a>0&&T[a].h!==1)a--;let z=a+1;while(z<T.length&&T[z].h!==1)z++;return[T[a].i,ult(T[z-1]),'Capítulo inteiro: '+T[a].f[0]]}
+ if(esc==='atual')return[sel.m.ini,sel.m.fim,sel.m.trecho];return[i,i,b.f[i-b.i]]}
+const achou=()=>{const i=+sel.x.dataset.i;return doLivro().filter(m=>m.ini<=i&&m.fim>=i).sort((a,b)=>(a.fim-a.ini)-(b.fim-b.ini))[0]};
+function dSel(){for(const y of $('txt').querySelectorAll('.sel'))y.classList.remove('sel');const[a,z]=faixa();for(const y of $('txt').querySelectorAll('.f'))if(+y.dataset.i>=a&&+y.dataset.i<=z)y.classList.add('sel');
+ for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.e===esc);
+ $('cores').innerHTML=['','#ffe27a','#a9ebb4','#a5dcff','#ffb8df','#ffc48c'].map((c,i)=>i?`<button data-c="${i}" style="background:${c};${sel.cor===i?'box-shadow:0 0 0 3px #1b1e48,0 0 0 6px #fff':''}" aria-pressed="${sel.cor===i}" aria-label="${['','Amarelo','Verde','Azul','Rosa','Laranja'][i]}"></button>`:'').join('');$('aDel').hidden=!(sel.m&&(esc==='atual'||sel.m.ini===a&&sel.m.fim===z))}
+function toca(x){esc='frase';sel={x,cor:1};const m=achou();sel.m=m;if(m){sel.cor=m.cor;if(m.fim>m.ini)esc='atual'}$('nota').value=m?.nota||'';$('acao').hidden=false;dSel()}
+function fecha(){sel=null;$('acao').hidden=true;for(const y of $('txt').querySelectorAll('.sel'))y.classList.remove('sel')}
+async function grava(m){const old=U.marcas;U.marcas=old.filter(x=>x.id!==m.id).concat(m);cores();try{await api('salvarMarca',tk,m);avisa('Guardado')}catch(e){U.marcas=old;cores();falha(e)}}
+async function apaga(id){const old=U.marcas;U.marcas=old.filter(x=>x.id!==id);cores();if(vista==='marcas')dMarcas();try{await api('apagarMarca',tk,id)}catch(e){U.marcas=old;cores();if(vista==='marcas')dMarcas();falha(e)}}
+
+/* ---------- marcas ---------- */
+const CR=['#7f84c4','#ffe27a','#a9ebb4','#a5dcff','#ffb8df','#ffc48c'];
+function dMarcas(){const M=[...U.marcas].reverse();$('mTit').textContent=M.length?M.length+(M.length>1?' marcas':' marca'):'';
+ $('lista').innerHTML=M.map(m=>`<article class="mk" style="--c:${CR[m.cor]||CR[0]}">${m.trecho?`<q>${E(m.trecho)}</q>`:''}${m.nota?`<p style="white-space:pre-line">${E(m.nota)}</p>`:''}<span class="m s">${m.pag?E(P.livros[m.livro]?.t)+', página '+m.pag:'Anotação livre'}</span><div class="lin">${m.pag?`<button data-vai="${E(m.id)}">Abrir</button>`:''}<button data-del="${E(m.id)}">Apagar</button></div></article>`).join('')||'<p class="m">Nada por aqui ainda. Toque em uma frase durante a leitura para marcar.</p>'}
+async function vaiMarca(m){const f=U.livros.indexOf(m.livro);if(f<0)return;if(m.ex)return ler(f,m.dia,true,m);if(!await prepara(m.livro))return ler(f,0);const B=docs[m.livro],k=B.findLastIndex(b=>b.i<=m.ini),d=P.livros[m.livro].dias.findLastIndex(x=>x[0]<=k);ler(f,Math.max(0,d),false,m)}
+
+/* ---------- painel ---------- */
+let G=[],fil='todos';const ST={co:'Concluiu',ok:'Em dia',at:'Atrasado',pa:'Parado'};
+function sit(p){const s=hojeS(),f=faseDe(s),n=ndias(f),q=(p.lidos[p.livros[f]]||[]).length,e=Math.max(0,Math.min(idxDia(f,s),n));/* hoje ainda não conta como atraso */
+ const de=e-q,sem=p.ultimo?(ut(s)-ut(p.ultimo))/DIA:e;return{q,n,de,c:q>=n?'co':de<=0?'ok':sem>=5?'pa':'at'}}
+async function dPainel(){try{G=await api('painel',tk);pintaP()}catch(e){falha(e)}}
+function pintaP(){const s=hojeS(),f=faseDe(s),X=G.map(p=>({p,s:sit(p)}));$('pSub').textContent=`${P.fases[f].nome}, ${G.length} participantes`;
+ $('nums').innerHTML=Object.keys(ST).map(k=>`<div><b>${X.filter(x=>x.s.c===k).length}</b>${ST[k]}</div>`).join('');
+ $('filtro').innerHTML=[['todos','Todos'],...Object.entries(ST)].map(([k,v])=>`<button data-fi="${k}" aria-pressed="${fil===k}">${v}</button>`).join('');
+ const o='pa at ok co'.split(' ');$('gente').innerHTML=X.filter(x=>fil==='todos'||x.s.c===fil).sort((a,b)=>o.indexOf(a.s.c)-o.indexOf(b.s.c)||b.s.de-a.s.de).map(({p,s})=>`<div class="pes"><div class="l1"><b>${E(p.nome)}</b><span class="st ${s.c}">${ST[s.c]}</span></div><div class="bar"><i style="width:${s.q/s.n*100}%"></i></div><p class="s m">${E(P.livros[p.livros[f]].t)}: ${s.q} de ${s.n} dias${s.de>0&&s.c!=='co'?`, ${s.de} ${s.de>1?'dias':'dia'} de atraso`:''}<br>${p.ultimo?'Última marcação em '+fmt(ut(p.ultimo),{day:'numeric',month:'long'}):'Ainda não marcou nenhum dia'}</p>${s.c==='at'||s.c==='pa'?`<button data-lem="${E(p.email)}">Enviar lembrete</button>`:''}</div>`).join('')||'<p class="m" style="margin-top:16px">Ninguém nesta situação.</p>'}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',async ev=>{const x=ev.target.closest('button,.f');if(!x)return;const D=x.dataset;
+ if(x.classList.contains('f'))return toca(x);
+ if(D.v)return D.v==='ler'?ler(...(()=>{const s=hojeS(),f=faseDe(s);if(!aberta(f))return[0,0];return[f,Math.max(0,Math.min(idxDia(f,s),ndias(f)-1))]})()):mostra(D.v);
+ if(D.ir)return ler(...D.ir.split(',').map(Number));
+ if(D.f){faseV=+D.f;return dHoje()}
+ if(D.ck){const[l,d]=D.ck.split(',');return marca(l,+d,x.getAttribute('aria-pressed')!=='true')}
+ if(D.e){if(esc==='atual')$('nota').value='';esc=D.e;return dSel()}if(D.c){sel.cor=+D.c;return dSel()}
+ if(D.vai)return vaiMarca(U.marcas.find(m=>m.id===D.vai));if(D.del)return apaga(D.del);
+ if(D.fi){fil=D.fi;return pintaP()}
+ if(D.lem){x.disabled=true;x.textContent='Enviando…';try{await api('lembrar',tk,D.lem);x.textContent=REAL?'Lembrete enviado':'Aqui sairia o e-mail'}catch{x.disabled=false;x.textContent='Não foi. Tentar de novo'}return}
+ switch(x.id){case'aa':{const a=$('ajuste');a.hidden=!a.hidden;x.setAttribute('aria-expanded',!a.hidden);return}case'volta':return mostra('hoje');case'tentar':return carrega();case'sair':ls.s('tk',null);tk=null;if(!REAL)return avisa('Na demonstração não há conta para sair');U=null;return mostra('login');case'denovo':return ler(at.f,at.d);case'esc':return $('pdf').click();case'exe':return ler(at.f,at.d,true);
+ case'mais':tam=Math.min(30,tam+2);ls.s('tam',tam);return est();case'menos':tam=Math.max(15,tam-2);ls.s('tam',tam);return est();
+ case'cor':fundo={claro:'sepia',sepia:'noite',noite:'claro'}[fundo];ls.s('fundo',fundo);return est();
+ case'feito':return marca(at.l,at.d,!lidos(at.l).includes(at.d));case'prox':return ler(at.f,at.d+1,at.ex);
+ case'aFec':return fecha();case'aDel':{const m=sel.m;fecha();return apaga(m.id)}
+ case'aCop':{const t=faixa()[2];try{await navigator.clipboard.writeText(t);avisa('Copiado')}catch{avisa('Não consegui copiar neste aparelho')}return}
+ case'aSal':{const[ini,fim,t]=faixa(),mm=sel.m&&(esc==='atual'||(sel.m.ini===ini&&sel.m.fim===fim))?sel.m:null,m={id:mm?.id||novoId(),livro:at.l,pag:+sel.x.dataset.p,ini,fim,cor:sel.cor,trecho:t.slice(0,300),nota:$('nota').value.trim().slice(0,2000)};if(at.ex){m.ex=1;m.dia=at.d}fecha();return grava(m)}}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('f')){e.preventDefault();toca(e.target)}if(e.key==='Escape')fecha()});
+$('pdf').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('txt').innerHTML='<p class="vazio">Abrindo o livro…</p>';const l=at.l;try{const b=await a.arrayBuffer();delete docs[l];await abre(l,b);try{await guarda(l,b)}catch{avisa('Este aparelho não guardou o arquivo. Você vai escolher de novo na próxima vez.')}ler(at.f,at.d)}catch{avisa('Não consegui abrir. Escolha o arquivo PDF do livro.');ler(at.f,at.d)}};
+$('fLogin').onsubmit=async e=>{e.preventDefault();$('erro').textContent='';const b=e.target.querySelector('button');b.disabled=true;b.textContent='Entrando…';try{const r=await api('entrar',$('email').value.trim(),$('senha').value);if(r.token){tk=r.token;ls.s('tk',tk);ls.s('email',$('email').value.trim());$('senha').value='';await carrega()}else $('erro').textContent=r.erro}catch{$('erro').textContent='Sem conexão. Tente de novo.'}b.disabled=false;b.textContent='Entrar'};
+$('fNota').onsubmit=async e=>{e.preventDefault();const n=$('livre').value.trim();if(!n)return;await grava({id:novoId(),livro:'',pag:0,ini:0,fim:0,cor:0,trecho:'',nota:n.slice(0,2000)});$('livre').value='';dMarcas()};
+{let s='';for(let k=0;k<13;k++){const y=k*6;for(const z of[-1,1])s+=`<path d="M165 ${38+y} Q${165+z*50} ${8+y} ${165+z*(108+k*3.4)} ${32+y}" fill="none" stroke="${z<0?'#ea8ad8':'#86d6e0'}" stroke-width="1.6" opacity="${.45+k*.045}"/>`}$('livroSvg').innerHTML=s}
+$('demo').hidden=REAL;$('email').value=ls.g('email')||'';
+if(REAL&&!tk)mostra('login');else carrega();
+}
+</script>
+</body>
+</html>
