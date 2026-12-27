@@ -210,7 +210,7 @@ function boas(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigato
  ${app?'':`<li><b>Coloque o ícone no celular</b>${ios?'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.':inst?'Toque no botão abaixo para abrir como um aplicativo.':'No Chrome, toque nos três pontinhos e depois em “Adicionar à tela inicial”.'}</li>`}</ol>
  <p class="s m">Suas anotações não aparecem no painel do grupo, mas ficam guardadas na planilha do organizador.</p>
  <button class="p" id="cxOk">Começar</button>${inst&&!app?'<button id="cxInst">Colocar o ícone no celular</button>':''}`)}
-const PREMIO='Sua premiação será disponibilizada depois. É só aguardar ou procurar o organizador, Jorge Henrique.';
+const PREMIO='Que conquista! Sua premiação será entregue em breve pelo organizador, Jorge Henrique.';
 function parabens(l){caixa(`<div class="fim"><svg class="book" viewBox="0 0 330 150" aria-hidden="true">${$('livroSvg').innerHTML}</svg><h1 id="cxT">Parabéns, ${E(U.nome.split(' ')[0])}!</h1><p style="margin:0">Você concluiu a leitura de</p><strong>${E(P.livros[l].t)}</strong><p class="pr">${PREMIO}</p></div><button class="p" id="cxOk">Continuar</button>`)}
 
 /* ---------- plano na tela ---------- */
